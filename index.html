@@ -163,7 +163,7 @@ const pctScore=r=>r[F.out]?r[F.score]/r[F.out]:-1;
 function flags(r){const f=[];
   if(SM.has(r[F.id]))f.push('Compared with similar-sized units (within 20%) rather than the same bedroom count'+(r[F.r5]==null&&r3(r)==null?', and no price-growth record yet':''));
   if(stat(r)){f.push(stat(r).sale==='dev'?'The developer is still selling units here, so this may be a new-sale unit rather than a sub sale: check with Ian':'Sub sale: the buyer takes over the remaining progressive payments until TOP');f.push('Still under construction, so it is compared with new-sale and sub-sale prices of condos completing in 2025 or later')}
-  if(r[F.cMz]&&Math.abs(r[F.size]/r[F.cMz]-1)>0.2){const d=Math.round((r[F.size]/r[F.cMz]-1)*100);f.push(`${Math.abs(d)}% ${d>0?'larger':'smaller'} than the typical ${r[F.beds]}-bed here (${r[F.cMz].toLocaleString()} sqft), so compare on psf rather than price`)}
+  if(!SM.has(r[F.id])&&r[F.cMz]&&Math.abs(r[F.size]/r[F.cMz]-1)>0.2){const d=Math.round((r[F.size]/r[F.cMz]-1)*100);f.push(`${Math.abs(d)}% ${d>0?'larger':'smaller'} than the typical ${r[F.beds]}-bed here (${r[F.cMz].toLocaleString()} sqft), so compare on psf rather than price`)}
   if(r[F.cN]>0&&r[F.cN]<3)f.push(`Only ${r[F.cN]} ${r[F.beds]}-bed sale${r[F.cN]>1?'s':''} in this condo in the past year`);
   if(r[F.v]!=='N'&&r[F.units]&&r[F.units]<150)f.push(`${r[F.units]} units: small developments are harder to resell`);
   if(/99/.test(r[F.ten])&&!/999/.test(r[F.ten])&&r[F.top]&&2026-r[F.top]>=25)f.push(`Roughly ${99-(2026-r[F.top])-3} years left on the lease (TOP ${r[F.top]}): check CPF and loan limits`);
