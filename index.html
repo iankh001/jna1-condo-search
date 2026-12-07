@@ -135,7 +135,7 @@ footer .wrap{padding-block:18px 28px;display:flex;flex-direction:column;gap:6px;
 <script id="appjs">
 (function(){
 const DATA=JSON.parse(document.getElementById('data').textContent);
-const ROWS=DATA.rows; const PICKS=DATA.picks||{}; const CFG=DATA.client||{}; const BAL=DATA.balcony||{};const FPN=DATA.fp||{};const MED=DATA.media||{};const STAT=DATA.status||{};const BATH=DATA.bath||{};const SM=new Set(DATA.sm||[]);const bath=r=>BATH[r[F.id]]||0;const stat=r=>STAT[r[F.id]]||null;const compKey=r=>{const s=stat(r);return !s?'done':(s.top?String(s.top):'tbc')};const HASUC=Object.keys(STAT).length>0; const K=CFG.key||'client';
+const ROWS=DATA.rows; const PICKS=DATA.picks||{}; const CFG=DATA.client||{}; const BAL=DATA.balcony||{};const FPN=DATA.fp||{};const MED=DATA.media||{};const STAT=DATA.status||{};const BATH=DATA.bath||{};const R3=DATA.r3||{};const r3=r=>R3[r[F.id]]??null;const SM=new Set(DATA.sm||[]);const bath=r=>BATH[r[F.id]]||0;const stat=r=>STAT[r[F.id]]||null;const compKey=r=>{const s=stat(r);return !s?'done':(s.top?String(s.top):'tbc')};const HASUC=Object.keys(STAT).length>0; const K=CFG.key||'client';
 const F={id:0,title:1,street:2,d:3,ten:4,top:5,price:6,size:7,beds:8,mrt:9,listed:10,units:11,cMp:12,cVp:13,cMs:14,cVs:15,cMz:16,cN:17,nVs:18,nN:19,nKm:20,dVs:21,rVs:22,nl:23,gap:24,r5:25,r10:26,score:27,out:28,v:29,sheetPick:30};
 const DIST={1:"Raffles Place · Marina",2:"Tanjong Pagar · Chinatown",3:"Alexandra · Commonwealth · Queenstown",4:"Harbourfront · Telok Blangah",5:"Buona Vista · West Coast · Clementi",6:"City Hall",7:"Beach Road · Bugis",8:"Farrer Park · Serangoon Rd",9:"Orchard · River Valley",10:"Holland · Bukit Timah",11:"Newton · Novena",12:"Balestier · Toa Payoh",13:"Macpherson · Potong Pasir",14:"Geylang · Eunos · Paya Lebar",15:"Katong · Marine Parade",16:"Bedok · Upper East Coast",17:"Changi · Loyang",18:"Tampines · Pasir Ris",19:"Serangoon · Hougang · Punggol",20:"Bishan · Ang Mo Kio · Thomson",21:"Clementi Park · Upper Bukit Timah",22:"Jurong · Boon Lay",23:"Bukit Batok · Bukit Panjang · Choa Chu Kang",24:"Lim Chu Kang · Tengah",25:"Woodlands · Admiralty",26:"Mandai · Upper Thomson",27:"Yishun · Sembawang",28:"Seletar · Yio Chu Kang"};
 const VL={G:"Strong value",F:"Fair, room to negotiate",W:"Priced on the high side",O:"Overpriced",R:"Small development",N:"Not enough sales data"};
@@ -187,7 +187,7 @@ function card(r){const id=r[F.id],p=PICKS[id],fl=flags(r);
   <div class="badges">${p?'<span class="pill ianpick">★ Ian’s pick</span>':''}${stat(r)?`<span class="pill uc">Under construction · ${stat(r).top?'TOP '+stat(r).top:'TOP not announced'}</span>`:''}<span class="pill v-${r[F.v]}">${VL[r[F.v]]}</span>${REF?`<span class="pill lm-${lm(r).k}" title="Compared with ${esc(REF.label||'your current home')}: ${REF.beds}-bed, ${REF.size} sqft, small or no balcony. Size gap ${Math.round((r[F.size]/REF.size-1)*100)}%.${lm(r).src?' '+esc(lm(r).src):' Estimated from size and design era; check the floor plan.'}">${esc(lm(r).t)}</span>`:''}${CFG.showBalcony?`<span class="pill bal-${bal(r).k}" title="${bal(r).src?esc(bal(r).src):'Estimated from the year the condo was completed and URA balcony rules; check the floor plan'}">${esc(bal(r).t)}</span>`:''}</div></div>
   <div class="price"><b>${fmt$(r[F.price])}</b><span>${psf(r).toLocaleString()} psf</span></div>
   <dl class="facts"><div><dt>Rooms</dt><dd>${r[F.beds]} bed${bath(r)?' · '+bath(r)+' bath':''}</dd></div><div><dt>Size</dt><dd>${r[F.size].toLocaleString()} sqft</dd></div><div><dt>Tenure</dt><dd>${esc(r[F.ten])}</dd></div>
-  <div><dt>TOP</dt><dd>${stat(r)?(stat(r).top?stat(r).top+' (est.)':'TBC'):(r[F.top]||'–')}</dd></div><div><dt>Units</dt><dd>${r[F.units]?r[F.units].toLocaleString():'–'}</dd></div><div title="Annualised growth in median psf for similar-sized units in this condo over the past 5 years"><dt>5-yr gain</dt><dd class="${r[F.r5]==null?'':r[F.r5]>=0?'up':'down'}">${r[F.r5]!=null?pct(r[F.r5])+' a yr':'–'}</dd></div></dl>
+  <div><dt>TOP · Units</dt><dd>${stat(r)?(stat(r).top?stat(r).top+' (est.)':'TBC'):(r[F.top]||'–')} · ${r[F.units]?r[F.units].toLocaleString():'–'}</dd></div><div title="Annualised growth in median psf for similar-sized units in this condo over the past 3 years"><dt>3-yr gain</dt><dd class="${r3(r)==null?'':r3(r)>=0?'up':'down'}">${r3(r)!=null?pct(r3(r))+' a yr':'–'}</dd></div><div title="Annualised growth in median psf for similar-sized units in this condo over the past 5 years"><dt>5-yr gain</dt><dd class="${r[F.r5]==null?'':r[F.r5]>=0?'up':'down'}">${r[F.r5]!=null?pct(r[F.r5])+' a yr':'–'}</dd></div></dl>
   ${FPN[id]?`<div class="fpn"><b>Floor plan checked:</b> ${esc(FPN[id])}</div>`:''}
   ${p&&p.note?`<div class="note"><b>Ian:</b> ${esc(p.note)}</div>`:''}
   <div class="value"><div class="eyebrow">${stat(r)?`Asking psf vs new-sale and sub-sale ${r[F.beds]}-bed deals`:(SM.has(r[F.id])?`Asking psf vs recent sales of similar-sized units`:`Asking psf vs recent ${r[F.beds]}-bed sales`)}</div>
@@ -203,7 +203,7 @@ function card(r){const id=r[F.id],p=PICKS[id],fl=flags(r);
   </tbody></table></div>
   <p>Typical ${SM.has(r[F.id])?'similar-sized unit':r[F.beds]+'-bed'} in this condo: ${r[F.cMz]?r[F.cMz].toLocaleString()+' sqft, sold around '+fmt$(r[F.cMp]):'no recent sales'}${r[F.cVp]!=null?` (asking is ${pct(r[F.cVp])} on price)`:''}.</p>
   <p>New launches nearby sell at about ${r[F.nl]?r[F.nl].toLocaleString()+' psf':'–'}${r[F.gap]!=null?`, ${pct(r[F.gap])} above this asking psf`:''}.</p>
-  <p>Price growth for similar-sized units here: ${r[F.r5]!=null?pct(r[F.r5])+' a year over 5 years':'no 5-year record'}${r[F.r10]!=null?`, ${pct(r[F.r10])} a year over 10 years`:''}.</p>
+  <p>Price growth for similar-sized units here: ${r3(r)!=null?pct(r3(r))+' a year over 3 years, ':''}${r[F.r5]!=null?pct(r[F.r5])+' a year over 5 years':'no 5-year record'}${r[F.r10]!=null?`, ${pct(r[F.r10])} a year over 10 years`:''}.</p>
   <p>Listed ${esc(r[F.listed])||'–'}.</p></div></details>
   <div class="foot"><span class="media">${MED[id]?mediaTxt(MED[id]):''}</span><a href="${pgUrl(r)}" target="_blank" rel="noopener">${MED[id]&&(MED[id][0]||MED[id][1])?'View photos & floor plan ↗':'View on PropertyGuru ↗'}</a><span class="score">${r[F.out]?`Value score ${r[F.score]}/${r[F.out]}`:''}</span></div>
   </article>`}
@@ -233,7 +233,7 @@ function sorter(){const pk=r=>PICKS[r[F.id]]?1:0;const by={
   value:(a,b)=>pk(b)-pk(a)||pctScore(b)-pctScore(a)||a[F.price]-b[F.price],
   priceAsc:(a,b)=>a[F.price]-b[F.price],priceDesc:(a,b)=>b[F.price]-a[F.price],
   psfAsc:(a,b)=>psf(a)-psf(b),sizeDesc:(a,b)=>b[F.size]-a[F.size],
-  growth:(a,b)=>(b[F.r5]??-99)-(a[F.r5]??-99),
+  growth:(a,b)=>(b[F.r5]??-99)-(a[F.r5]??-99),growth3:(a,b)=>(r3(b)??-99)-(r3(a)??-99),
   newest:(a,b)=>(Date.parse(b[F.listed])||0)-(Date.parse(a[F.listed])||0),
   match:(a,b)=>pk(b)-pk(a)||(lm(b)?.n??0)-(lm(a)?.n??0)||pctScore(b)-pctScore(a)||Math.abs(a[F.size]-(REF?REF.size:0))-Math.abs(b[F.size]-(REF?REF.size:0)),
   balfit:(a,b)=>pk(b)-pk(a)||((bal(a).k==='s'?0:bal(a).k==='l'?2:1)-(bal(b).k==='s'?0:bal(b).k==='l'?2:1))||pctScore(b)-pctScore(a)};return by[S.sort]||by.value}
@@ -247,7 +247,7 @@ function shell(){const nP=Object.keys(PICKS).length;
   <div class="bar"><div class="wrap">
     <div class="seg" role="group" aria-label="Show"><button data-view="picks">★ Ian’s picks<span class="ct" id="ctP"></span></button><button data-view="all">All<span class="ct" id="ctA"></span></button><button data-view="saved">♥ Saved<span class="ct" id="ctS"></span></button></div>
     <div class="search"><input id="q" type="search" placeholder="Search condo or street" aria-label="Search condo or street"></div>
-    <select id="sort" aria-label="Sort">${REF?'<option value="match">Most like my current home</option>':''}${CFG.showBalcony?'<option value="balfit">Smaller balconies first</option>':''}<option value="value">Best value first</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option><option value="psfAsc">Lowest psf</option><option value="sizeDesc">Largest first</option><option value="growth">Strongest 5-yr growth</option><option value="newest">Newest listings</option></select>
+    <select id="sort" aria-label="Sort">${REF?'<option value="match">Most like my current home</option>':''}${CFG.showBalcony?'<option value="balfit">Smaller balconies first</option>':''}<option value="value">Best value first</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option><option value="psfAsc">Lowest psf</option><option value="sizeDesc">Largest first</option><option value="growth3">Strongest 3-yr growth</option><option value="growth">Strongest 5-yr growth</option><option value="newest">Newest listings</option></select>
     <button class="btn" id="filtersToggle">Filters</button>
   </div></div>
   <div class="wrap layout">
@@ -327,7 +327,7 @@ function ownerBar(keepFocus){const el=document.getElementById('ownerbar');if(!ow
 
 function buildDoc(){
   const style=document.getElementById('st').textContent, js=document.getElementById('appjs').textContent;
-  const data=JSON.stringify({client:CFG,balcony:BAL,layout:LAY,fp:FPN,media:MED,status:STAT,rows:ROWS,picks:PICKS,bath:BATH,sm:[...SM]}).replace(/</g,'\\u003c');
+  const data=JSON.stringify({client:CFG,balcony:BAL,layout:LAY,fp:FPN,media:MED,status:STAT,rows:ROWS,picks:PICKS,bath:BATH,sm:[...SM],r3:R3}).replace(/</g,'\\u003c');
   const head='<title>'+esc(CFG.title||'Condo Search')+'</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">\n';
   const reset=':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
   return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+reset+'</style></head><body>'+head+'<style id="st">'+style+'</style>\n<div id="app"></div>\n<script type="application/json" id="data">'+data+'</'+'script>\n<script id="appjs">'+js+'</'+'script></body></html>'}
