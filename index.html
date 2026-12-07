@@ -190,18 +190,18 @@ function card(r){const id=r[F.id],p=PICKS[id],fl=flags(r);
   <div><dt>TOP</dt><dd>${stat(r)?(stat(r).top?stat(r).top+' (est.)':'TBC'):(r[F.top]||'–')}</dd></div><div><dt>Units</dt><dd>${r[F.units]?r[F.units].toLocaleString():'–'}</dd></div><div title="Annualised growth in median psf for similar-sized units in this condo over the past 5 years"><dt>5-yr gain</dt><dd class="${r[F.r5]==null?'':r[F.r5]>=0?'up':'down'}">${r[F.r5]!=null?pct(r[F.r5])+' a yr':'–'}</dd></div></dl>
   ${FPN[id]?`<div class="fpn"><b>Floor plan checked:</b> ${esc(FPN[id])}</div>`:''}
   ${p&&p.note?`<div class="note"><b>Ian:</b> ${esc(p.note)}</div>`:''}
-  <div class="value"><div class="eyebrow">${stat(r)?`Asking psf vs new-sale and sub-sale ${r[F.beds]}-bed deals`:`Asking psf vs recent ${r[F.beds]}-bed sales`}</div>
+  <div class="value"><div class="eyebrow">${stat(r)?`Asking psf vs new-sale and sub-sale ${r[F.beds]}-bed deals`:(SM.has(r[F.id])?`Asking psf vs recent sales of similar-sized units`:`Asking psf vs recent ${r[F.beds]}-bed sales`)}</div>
   ${bar('This condo',r[F.cVs],r[F.cN])}${bar(near,r[F.nVs],r[F.nN])}${bar('District',r[F.dVs])}</div>
   ${fl.length?`<div class="warn">${fl.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
   ${editMode?`<div class="edit"><label class="check"><input type="checkbox" data-pick="${id}" ${p?'checked':''}> Recommend this unit</label><textarea data-note="${id}" placeholder="Note for ${esc(CFG.name||'your client')} (optional)" ${p?'':'disabled'}>${esc(p?p.note:'')}</textarea></div>`:''}
   <details><summary>Full comparison</summary><div class="more">
-  <div class="tbl"><table><thead><tr><th>${r[F.beds]}-bed sales, past 12 mths</th><th>Median psf</th><th>vs asking</th><th>Sales</th></tr></thead><tbody>
+  <div class="tbl"><table><thead><tr><th>${SM.has(r[F.id])?'Similar-size sales':r[F.beds]+'-bed sales'}, past 12 mths</th><th>Median psf</th><th>vs asking</th><th>Sales</th></tr></thead><tbody>
   <tr><td>This condo</td><td>${r[F.cMs]?r[F.cMs].toLocaleString():'–'}</td><td>${pct(r[F.cVs])}</td><td>${r[F.cN]||0}</td></tr>
   <tr><td>${near}</td><td>${r[F.nVs]!=null?Math.round(psf(r)/(1+r[F.nVs]/100)).toLocaleString():'–'}</td><td>${pct(r[F.nVs])}</td><td>${r[F.nN]||0}</td></tr>
   <tr><td>District ${r[F.d]}</td><td>${r[F.dVs]!=null?Math.round(psf(r)/(1+r[F.dVs]/100)).toLocaleString():'–'}</td><td>${pct(r[F.dVs])}</td><td></td></tr>
   <tr><td>Region</td><td>${r[F.rVs]!=null?Math.round(psf(r)/(1+r[F.rVs]/100)).toLocaleString():'–'}</td><td>${pct(r[F.rVs])}</td><td></td></tr>
   </tbody></table></div>
-  <p>Typical ${r[F.beds]}-bed in this condo: ${r[F.cMz]?r[F.cMz].toLocaleString()+' sqft, sold around '+fmt$(r[F.cMp]):'no recent sales'}${r[F.cVp]!=null?` (asking is ${pct(r[F.cVp])} on price)`:''}.</p>
+  <p>Typical ${SM.has(r[F.id])?'similar-sized unit':r[F.beds]+'-bed'} in this condo: ${r[F.cMz]?r[F.cMz].toLocaleString()+' sqft, sold around '+fmt$(r[F.cMp]):'no recent sales'}${r[F.cVp]!=null?` (asking is ${pct(r[F.cVp])} on price)`:''}.</p>
   <p>New launches nearby sell at about ${r[F.nl]?r[F.nl].toLocaleString()+' psf':'–'}${r[F.gap]!=null?`, ${pct(r[F.gap])} above this asking psf`:''}.</p>
   <p>Price growth for similar-sized units here: ${r[F.r5]!=null?pct(r[F.r5])+' a year over 5 years':'no 5-year record'}${r[F.r10]!=null?`, ${pct(r[F.r10])} a year over 10 years`:''}.</p>
   <p>Listed ${esc(r[F.listed])||'–'}.</p></div></details>
